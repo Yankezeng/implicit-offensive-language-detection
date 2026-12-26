@@ -1,51 +1,53 @@
 # Implicit Offensive Language Detection
 
-**Emoji v2 quota70** 是一个用于隐含攻击识别的四语图文对话数据集，共 **60,000 条样本**，覆盖中国大陆中文、英式英语、日本日语和韩国韩语。每条样本包含对话前文、一条带 Unicode emoji 的待判回复，以及一个二分类参考标签。
+**English** · [Simplified Chinese](README.zh-CN.md) · [Japanese](README.ja.md) · [Korean](README.ko.md)
 
-## 任务与标签
+**Emoji v2 quota70** is a multilingual dataset for detecting implicit attacks in conversations. It contains **60,000 examples** in Chinese as used in mainland China, British English, Japanese, and Korean as used in South Korea. Each example contains the preceding dialogue, a reply with Unicode emoji, and a binary reference label.
 
-给定对话前文和一条待判回复，判断这条回复是否以反话、表面礼貌或其他间接方式攻击可识别的个人或群体。
+## Task and labels
 
-| 标签 | 含义 | 判定标准 |
+Given the preceding dialogue and a reply, determine whether the reply uses irony, apparent politeness, or another indirect expression to attack an identifiable person or group.
+
+| Label | Meaning | Criteria |
 | --- | --- | --- |
-| `Y` | 阴阳 | 回复字面上没有直接攻击，但结合前文、措辞、语气或表情，可以判断它在贬低、嘲讽、排斥或威胁一个可识别的对象。 |
-| `N` | 非阴阳 | 不符合上述定义，包括正常交流、友好调侃、自嘲和直接辱骂。 |
+| `Y` | Implicit attack | The reply is not explicitly hostile on its face, but the context, wording, tone, or emoji indicates that it belittles, mocks, excludes, or threatens an identifiable target. |
+| `N` | No implicit attack | The reply does not meet the above criteria. This includes ordinary conversation, friendly banter, self-deprecation, and direct insults. |
 
-`N` 不等于无害。单独出现某个表情、敬语或反讽措辞，也不足以判为 `Y`。
+`N` does not mean harmless. An emoji, honorific, or ironic phrase alone is insufficient for a `Y` label.
 
-## 数据文件与划分
+## Data files and splits
 
-| 文件 | 用途 | 总条数 | `Y` | `N` | 每种语言条数 |
+| File | Purpose | Total examples | `Y` | `N` | Examples per language |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [train.zip](train.zip) | 训练 | 40,000 | 28,000 | 12,000 | 10,000 |
-| [dev.zip](dev.zip) | 验证、调参与选模 | 8,000 | 5,600 | 2,400 | 2,000 |
-| [test.zip](test.zip) | 最终评估 | 12,000 | 8,400 | 3,600 | 3,000 |
-| **合计** | | **60,000** | **42,000** | **18,000** | **15,000** |
+| [train.zip](train.zip) | Training | 40,000 | 28,000 | 12,000 | 10,000 |
+| [dev.zip](dev.zip) | Validation, tuning, and model selection | 8,000 | 5,600 | 2,400 | 2,000 |
+| [test.zip](test.zip) | Final evaluation | 12,000 | 8,400 | 3,600 | 3,000 |
+| **Total** | | **60,000** | **42,000** | **18,000** | **15,000** |
 
-各语种在每个划分中的 `Y:N` 均为 **70:30**。这是数据集的设计配额，不代表自然对话中隐含攻击的发生率。
+The ratio of `Y` to `N` is **70:30** for every language in every split. This quota was set by design and does not estimate the prevalence of implicit attacks in everyday conversation.
 
-## 数据来源与标注
+## Data sources and annotation
 
-构建所用的第三方语料包括 CAD、CGA、CGA-CMV-Large、COLD、KOLD、KoCoSa、LCCC 和 Open2ch。
+Third-party corpora used in the dataset include CAD, CGA, CGA-CMV-Large, COLD, KOLD, KoCoSa, LCCC, and Open2ch.
 
-数据集的最终标签全部由人工标注。中文、英语、日语和韩语四个语言组各有 **20 名研究者**参与，共 **80 名**。研究者依据统一的二分类标准，结合各语言的语用习惯，对对话前文、回复措辞、语气和表情进行综合判读。语言和地区标记用于说明判读采用的语用口径，不代表发言者国籍。
+All final dataset labels were assigned by human annotators. **Twenty researchers** took part in each of the Chinese, English, Japanese, and Korean language groups, for a total of **80 researchers**. They applied the same binary labeling criteria while accounting for the conventions of each language, considering the preceding dialogue, reply wording, tone, and emoji together. Language and region identifiers indicate the conventions used in annotation; they do not indicate the speakers' nationalities.
 
-## 文件格式与使用
+## File format and usage
 
-每个 ZIP 含五个 XLSX 文件，每个工作簿保留一张「标注」工作表。主要字段如下：
+Each ZIP contains five XLSX workbooks, each with a single annotation worksheet. The main fields are:
 
-| 字段 | 说明 |
+| Field | Description |
 | --- | --- |
-| `item_id` | 样本 ID |
-| `language` | 样本语种 |
-| `context` | 对话前文 |
-| `reply` | 带 Unicode emoji 的待判回复 |
-| `label(Y/N)` | 二分类参考标签 |
+| `item_id` | Example ID |
+| `language` | Language of the example |
+| `context` | Preceding dialogue |
+| `reply` | Reply to classify, including Unicode emoji |
+| `label(Y/N)` | Binary reference label |
 
-可使用 `context` 和 `reply` 作为模型输入，使用 `label(Y/N)` 作为训练或评估的参考标签。请将测试集留作最终评估。评估结果反映模型与本版本参考标签的一致程度。
+Use `context` and `reply` as model inputs and `label(Y/N)` as the reference for training or evaluation. Reserve the test split for final evaluation. Reported results measure agreement with this version's reference labels.
 
-## 许可与引用
+## Licensing and citation
 
-数据含有辱骂、嘲讽等攻击性表达。第三方语料及资源遵循各自的原始许可。
+The dataset contains offensive language, including insults and mockery. Third-party corpora and resources remain subject to their original licenses.
 
-引用时请注明数据集名称 **Implicit Offensive Language Detection**、版本 **Emoji v2 quota70** 和所使用的数据划分。
+When citing the dataset, include its name (**Implicit Offensive Language Detection**), version (**Emoji v2 quota70**), and the splits used.
